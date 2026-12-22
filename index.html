@@ -136,10 +136,10 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 document.addEventListener('keyup',e=>{if(e.key===' '&&/BUTTON|INPUT/.test(e.target.tagName))e.preventDefault()});
-window.ison={get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
+window.ison={say:paint,get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
 paint();
 if(window.PACKS)load('b_'+clip('',base).slice(1)+'.bin').catch(()=>{});   // ready before the first tap
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(first)ison.say('Έτοιμο και χωρίς internet')}).catch(()=>{})}</script>
 </body></html>
