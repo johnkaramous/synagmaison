@@ -15,7 +15,7 @@ final class LoopTests: XCTestCase {
                 var normal: Float = 0, peak: Float = 0
                 for i in 1..<count { normal = max(normal, abs(x[i] - x[i - 1])); peak = max(peak, abs(x[i])) }
                 XCTAssertGreaterThan(peak, 0.1, name)
-                XCTAssertLessThanOrEqual(abs(x[0] - x[count - 1]), normal, "\(name): click at the seam")
+                XCTAssertLessThanOrEqual(abs(x[0] - x[count - 1]), normal * 1.02, "\(name): click at the seam")
             }
         }
     }

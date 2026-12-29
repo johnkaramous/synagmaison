@@ -6,6 +6,7 @@ enum LoopError: Error { case missing(String), tooShort(String) }
 final class LoopLibrary {
     /// Every file repeats 0.3 s of the loop at both ends, so a decoder's start delay cannot cause a gap.
     static let padding: AVAudioFramePosition = 13_230
+    private static let blend = 441
 
     private let lengths: [String: Int]
     private let bundle: Bundle
@@ -23,20 +24,29 @@ final class LoopLibrary {
               let url = bundle.url(forResource: name, withExtension: "mp3", subdirectory: "Audio")
         else { throw LoopError.missing(name) }
         let file = try AVAudioFile(forReading: url)
-        file.framePosition = Self.padding
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(frames)),
+        let format = file.processingFormat, skip = Int(Self.padding), total = skip + frames + Self.blend
+        // Decoded from the very start: jumping into the middle of an mp3 distorts the first moments after the jump.
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)),
+              let part = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 65_536),
               let out = buffer.floatChannelData else { throw LoopError.missing(name) }
-        // A single read may return fewer frames than asked for.
-        guard let part = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 65_536) else { throw LoopError.missing(name) }
-        var done = 0
-        while done < frames {
-            try file.read(into: part, frameCount: AVAudioFrameCount(min(65_536, frames - done)))
+        let channels = Int(format.channelCount)
+        var all = [[Float]](repeating: [], count: channels)
+        for channel in 0..<channels { all[channel].reserveCapacity(total) }
+        while all[0].count < total {
+            try file.read(into: part, frameCount: AVAudioFrameCount(min(65_536, total - all[0].count)))
             let got = Int(part.frameLength)
             guard got > 0, let source = part.floatChannelData else { throw LoopError.tooShort(name) }
-            for channel in 0..<Int(file.processingFormat.channelCount) {
-                (out[channel] + done).update(from: source[channel], count: got)
+            for channel in 0..<channels { all[channel].append(contentsOf: UnsafeBufferPointer(start: source[channel], count: got)) }
+        }
+        for channel in 0..<channels {
+            all[channel].withUnsafeBufferPointer { x in
+                out[channel].update(from: x.baseAddress! + skip, count: frames)
+                // The loop's first 10 ms grow out of what follows its end, so the join is continuous to the sample.
+                for i in 0..<Self.blend {
+                    let f = Float(i) / Float(Self.blend)
+                    out[channel][i] = x[skip + i] * f + x[skip + frames + i] * (1 - f)
+                }
             }
-            done += got
         }
         buffer.frameLength = AVAudioFrameCount(frames)
         return buffer
