@@ -1,0 +1,31 @@
+name: iPhone build and test
+on:
+  push: {branches: [ios]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Test in the iPhone simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
+          set -o pipefail
+          xcodebuild test -project SYNAGMAison.xcodeproj -scheme SYNAGMAison -destination "id=$ID" -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO | tail -80
+      - name: Pictures of the screen
+        if: always()
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+      - name: Build for a real iPhone (unsigned)
+        run: |
+          xcodebuild build -project SYNAGMAison.xcodeproj -scheme SYNAGMAison -configuration Release -destination generic/platform=iOS -derivedDataPath out CODE_SIGNING_ALLOWED=NO | tail -20
+          mkdir Payload && cp -R out/Build/Products/Release-iphoneos/SYNAGMAison.app Payload/ && zip -qry SYNAGMAison-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            shots
+            SYNAGMAison-unsigned.ipa

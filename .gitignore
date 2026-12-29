@@ -1,0 +1,6 @@
+*.xcodeproj
+out/
+Payload/
+*.ipa
+*.p8
+App/Info.plist

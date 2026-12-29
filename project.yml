@@ -1,0 +1,55 @@
+name: SYNAGMAison
+options:
+  bundleIdPrefix: gr.synagma
+  deploymentTarget: {iOS: "16.0"}
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SYNAGMAison:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Audio]
+      - path: App/Audio
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: gr.synagma.ison
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: SYNAGMAison
+        CFBundleDevelopmentRegion: el
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
+        UIUserInterfaceStyle: Light
+        ITSAppUsesNonExemptEncryption: false
+  SYNAGMAisonTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: SYNAGMAison}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES}}
+  SYNAGMAisonUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: SYNAGMAison}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES}}
+schemes:
+  SYNAGMAison:
+    build: {targets: {SYNAGMAison: all}}
+    test: {targets: [SYNAGMAisonTests, SYNAGMAisonUITests]}
+    archive: {config: Release}

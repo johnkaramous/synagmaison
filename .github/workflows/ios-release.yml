@@ -1,0 +1,29 @@
+# Signs the app and sends it to App Store Connect (TestFlight and App Store). Needs an Apple Developer Program
+# membership and these repository secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (text of the .p8 file).
+name: Send to App Store Connect
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Archive and upload
+        env: {P8: "${{ secrets.ASC_KEY_P8 }}"}
+        run: |
+          printf '%s' "$P8" > "$RUNNER_TEMP/key.p8"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -project SYNAGMAison.xcodeproj -scheme SYNAGMAison -destination generic/platform=iOS -archivePath app.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}"
+          plutil -create xml1 export.plist
+          plutil -insert method -string app-store-connect export.plist
+          plutil -insert destination -string upload export.plist
+          plutil -insert teamID -string "$TEAM" export.plist
+          xcodebuild -exportArchive -archivePath app.xcarchive -exportOptionsPlist export.plist -exportPath out "${AUTH[@]}"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
