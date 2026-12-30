@@ -38,13 +38,15 @@ final class SafariTests: XCTestCase {
         XCTAssertTrue(say("\(name) stopped, locked, new note", app).contains("note=ga"))
     }
     func testASafari() {
-        safari.launch(); sleep(3)
+        safari.activate(); sleep(5)
         XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
         round(safari, "Safari")
     }
     func testBHomeScreen() throws {
+        safari.activate(); sleep(3)
         XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
-        sleep(6)
+        _ = safari.buttons["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
+        print("RESULT toolbar: " + safari.buttons.allElementsBoundByIndex.map { $0.identifier + "|" + $0.label }.joined(separator: " ; "))
         for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
         if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(3) }
         func hit(_ label: String) -> Bool {
