@@ -52,7 +52,7 @@ main{flex:1;width:100%;max-width:382px;margin:0 auto;padding:10px 12px max(8px,e
 const NOTES=[['zo2','ΖΩ'],['ke','ΚΕ'],['di','ΔΙ'],['ga','ΓΑ'],['vou','ΒΟΥ'],['pa','ΠΑ'],['ni','ΝΗ'],['zo','ΖΩ'],['xke','ΚΕ'],['xdi','ΔΙ']];
 const LOW={zo:'Κάτω Ζω',xke:'Κάτω Κε',xdi:'Κάτω Δι',zo2:'Πάνω Ζω'};
 const LEN={"xdi_m5":16.84898,"xke_m5":16.039184,"zo_m5":15.046531,"ni_m5":15.15102,"pa_m5":15.882449,"vou_m5":15.830204,"ga_m5":16.509388,"di_m5":16.822857,"ke_m5":16.039184,"zo2_m5":15.386122,"xdi_m4":15.098776,"xke_m4":15.229388,"zo_m4":16.875102,"ni_m4":15.177143,"pa_m4":16.979592,"vou_m4":15.020408,"ga_m4":15.412245,"di_m4":15.307755,"ke_m4":15.386122,"zo2_m4":15.020408,"xdi_m3":16.117551,"xke_m3":15.934694,"zo_m3":16.195918,"ni_m3":16.84898,"pa_m3":16.039184,"vou_m3":15.934694,"ga_m3":16.770612,"di_m3":16.509388,"ke_m3":15.020408,"zo2_m3":16.143673,"xdi_m2":16.718367,"xke_m2":16.979592,"zo_m2":15.36,"ni_m2":15.333878,"pa_m2":16.117551,"vou_m2":16.979592,"ga_m2":15.960816,"di_m2":15.960816,"ke_m2":16.143673,"zo2_m2":16.613878,"xdi_m1":15.621224,"xke_m1":15.177143,"zo_m1":16.927347,"ni_m1":15.542857,"pa_m1":15.934694,"vou_m1":15.072653,"ga_m1":16.692245,"di_m1":15.882449,"ke_m1":16.613878,"zo2_m1":15.412245,"xdi_p0":15.56898,"xke_p0":15.098776,"zo_p0":15.307755,"ni_p0":16.979592,"pa_p0":16.822857,"vou_p0":15.542857,"ga_p0":16.875102,"di_p0":16.169796,"ke_p0":15.412245,"zo2_p0":16.953469,"xdi_p1":15.098776,"xke_p1":15.856327,"zo_p1":15.072653,"ni_p1":16.43102,"pa_p1":16.509388,"vou_p1":15.020408,"ga_p1":16.457143,"di_p1":15.333878,"ke_p1":16.953469,"zo2_p1":15.203265,"xdi_p2":15.098776,"xke_p2":15.281633,"zo_p2":16.53551,"ni_p2":16.822857,"pa_p2":15.699592,"vou_p2":16.326531,"ga_p2":16.248163,"di_p2":15.412245,"ke_p2":15.203265,"zo2_p2":16.378776,"xdi_p3":15.856327,"xke_p3":16.979592,"zo_p3":16.901224,"ni_p3":16.509388,"pa_p3":16.927347,"vou_p3":16.300408,"ga_p3":15.36,"di_p3":16.953469,"ke_p3":16.378776,"zo2_p3":16.378776,"xdi_p4":15.281633,"xke_p4":16.43102,"zo_p4":15.960816,"ni_p4":15.699592,"pa_p4":16.013061,"vou_p4":15.46449,"ga_p4":15.490612,"di_p4":15.203265,"ke_p4":16.378776,"zo2_p4":14.994286,"xdi_p5":16.979592,"xke_p5":16.822857,"zo_p5":15.542857,"ni_p5":16.927347,"pa_p5":16.169796,"vou_p5":15.542857,"ga_p5":16.979592,"di_p5":16.378776,"ke_p5":14.994286,"zo2_p5":17.005714};              // loop length of each clip in seconds
-const VERSION=6;
+const VERSION=7;
 const EDGE=12, PAD=EDGE*1152/44100;   // mp3 frames added at both ends of a loop before decoding
 const FADE=.18, KEEP=8;
 const $=i=>document.getElementById(i);
@@ -134,9 +134,9 @@ function unlock(fresh){   // runs inside the tap, so that both elements may play
   els=[new Audio(),new Audio()];
   for(const e of els){e.preload='auto';e.src=SILENCE;const p=e.play();if(p)p.catch(()=>{})}
 }
-function restart(msg){   // what a refresh by hand does; only when the page can be loaded again
+function restart(msg,why){   // what a refresh by hand does; only when the page can be loaded again
   if(!navigator.onLine&&!(navigator.serviceWorker&&navigator.serviceWorker.controller)){stop();unlockNext=true;paint(msg);return}
-  try{sessionStorage.setItem('ison.msg',msg||'')}catch(e){}
+  try{sessionStorage.setItem('ison.msg',msg||'');sessionStorage.setItem('ison.why',why||'')}catch(e){}
   location.reload();
 }
 let unlockNext=false;
@@ -148,16 +148,17 @@ async function playElement(n,fresh){
     const el=els[1-cur];free(el);
     el.blob=URL.createObjectURL(new Blob(Array(Math.ceil(1200/LEN[id])).fill(a),{type:'audio/mpeg'}));
     el.src=el.blob;el.loop=true;
-    await late(el.play(),6000);clearTimeout(slow);if(my!==turn)return;
+    await late(el.play(),20000);clearTimeout(slow);if(my!==turn)return;
     const old=els[cur];cur=1-cur;free(old);voice={el,id};paint();announce();
     const t=el.currentTime;
-    setTimeout(()=>{if(my===turn&&!document.hidden&&el.currentTime===t)restart('Πάτησε τον φθόγγο')},2500);
-  }catch(e){clearTimeout(slow);if(my!==turn)return;stop();unlockNext=true;paint('Πάτησε ξανά τον φθόγγο')}
+    // the first sound can take seconds to start on a busy phone: be patient, a wrong alarm would cut the ison
+    setTimeout(()=>{if(my===turn&&!document.hidden&&el.currentTime===t)restart('Πάτησε τον φθόγγο','no start')},12000);
+  }catch(e){clearTimeout(slow);if(my!==turn)return;seen+=' error:'+(e&&(e.name+' '+e.message));stop();unlockNext=true;paint('Πάτησε ξανά τον φθόγγο')}
 }
 function tapElement(n){
   if(n!==note||!voice){retaps=0;return playElement(n)}
   // A tap on the note that should be sounding means it is not heard
-  if(++retaps<2)playElement(n,true);else restart('Πάτησε τον φθόγγο');
+  if(++retaps<2)playElement(n,true);else restart('Πάτησε τον φθόγγο','tapped thrice');
 }
 function announce(){
   const m=navigator.mediaSession;if(!m)return;
@@ -169,11 +170,12 @@ function announce(){
 }
 function backElement(){   // the app is on screen again
   const away=Date.now()-left;
-  if(!note||!voice){if(els.length&&away>5000)restart('');return}
+  if(!note||!voice){if(els.length&&away>5000)restart('','idle');return}
   const my=turn,el=voice.el,t=el.currentTime;
   if(el.paused){const p=el.play();if(p)p.catch(()=>{})}
   screenOn();
-  setTimeout(()=>{if(my===turn&&!document.hidden&&(el.paused||el.currentTime===t))restart('Πάτησε τον φθόγγο για να συνεχίσει')},1200);
+  const dead=()=>my===turn&&!document.hidden&&(el.paused||el.currentTime===t);
+  setTimeout(()=>{if(dead())setTimeout(()=>{if(dead())restart('Πάτησε τον φθόγγο για να συνεχίσει','dead after lock')},2000)},1200);
 }
 // A second tap on the note that should be sounding means it is not heard: start over with a new context.
 const tap=n=>IOS?tapElement(n):play(n,n===note&&!!voice);
@@ -225,7 +227,7 @@ if(/debug/.test(location.search)){   // ?debug shows what the player is doing
   setInterval(()=>{const e=voice&&voice.el;d.textContent='dbg v'+VERSION+(IOS?' element':' webaudio')+' note='+note+' t='+(e?e.currentTime.toFixed(1):'-')+' paused='+(e?e.paused:'-')+' dur='+(e?Math.round(e.duration):'-')+' sw='+!!(navigator.serviceWorker&&navigator.serviceWorker.controller)+seen},400);
 }
 window.ison={say:paint,get els(){return els},get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
-let hello='';try{hello=sessionStorage.getItem('ison.msg')||'';sessionStorage.removeItem('ison.msg')}catch(e){}
+let hello='';try{const w=sessionStorage.getItem('ison.why');if(w)seen=' reloaded:'+w;sessionStorage.removeItem('ison.why');hello=sessionStorage.getItem('ison.msg')||'';sessionStorage.removeItem('ison.msg')}catch(e){}
 paint(hello);
 window.ison.ready=window.PACKS?load('c_'+clip('',base).slice(1)+'.bin').catch(()=>{}):Promise.resolve();   // ready before the first tap
 }
