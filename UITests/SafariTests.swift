@@ -20,7 +20,11 @@ final class SafariTests: XCTestCase {
     }
     func round(_ app: XCUIApplication, _ name: String) {
         let key = app.buttons["ΔΙ"].firstMatch
-        XCTAssertTrue(key.waitForExistence(timeout: 40)); key.tap(); sleep(6)
+        if !key.waitForExistence(timeout: 40) {
+            print("RESULT \(name) screen: " + app.descendants(matching: .any).allElementsBoundByIndex.prefix(150).map(\.label).filter { !$0.isEmpty }.joined(separator: " / "))
+            XCTFail("page not shown"); return
+        }
+        key.tap(); sleep(6)
         XCTAssertTrue(say("\(name) playing", app).contains("paused=false"))
         XCUIDevice.shared.press(.home); sleep(25); app.activate(); sleep(4)
         XCTAssertTrue(say("\(name) after home 25s", app).contains("paused=false"))
@@ -35,11 +39,11 @@ final class SafariTests: XCTestCase {
     }
     func testASafari() {
         safari.launch(); sleep(3)
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8000/?debug")!)
+        XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
         round(safari, "Safari")
     }
     func testBHomeScreen() throws {
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8000/?debug")!)
+        XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
         sleep(6)
         for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
         if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(3) }

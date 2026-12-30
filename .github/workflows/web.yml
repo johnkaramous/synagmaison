@@ -10,9 +10,12 @@ jobs:
       - run: brew install xcodegen && xcodegen generate
       - name: Test
         run: |
-          (cd site && nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
+          nohup python3 -m http.server 8000 --bind 127.0.0.1 -d site > server.log 2>&1 &
+          sleep 3; curl -sI http://127.0.0.1:8000/ | head -1
           xcrun simctl list runtimes | grep iOS
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; L=[(tuple(map(int,r.split('iOS-')[1].split('-'))),d['name'],d['udid']) for r,l in json.load(sys.stdin)['devices'].items() if 'iOS-' in r for d in l if 'Pro' in d['name'] and 'iPhone' in d['name'] and 'Max' not in d['name']]; L.sort(); print(L[-1][2]); print(L[-1],file=sys.stderr)")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
           set -o pipefail
-          xcodebuild test -project WebTest.xcodeproj -scheme WebTest -destination "id=$ID" -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "RESULT|error:|Test Case|\*\*|Button|label" 
+          xcodebuild test -project WebTest.xcodeproj -scheme WebTest -destination "id=$ID" -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "RESULT|error:|Test Case|\*\*|Button|label"
+      - if: always()
+        run: tail -40 server.log
