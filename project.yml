@@ -1,0 +1,16 @@
+name: WebTest
+options: {bundleIdPrefix: gr.synagma.webtest, deploymentTarget: {iOS: "17.0"}}
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0"}}
+  WebUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: Host}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0"}}
+schemes:
+  WebTest: {build: {targets: {Host: all}}, test: {targets: [WebUITests]}}

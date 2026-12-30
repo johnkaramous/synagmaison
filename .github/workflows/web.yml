@@ -1,0 +1,18 @@
+name: Web app in iPhone Safari
+on: {push: {branches: [web-test]}}
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Test
+        run: |
+          (cd site && nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
+          xcrun simctl list runtimes | grep iOS
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; L=[(tuple(map(int,r.split('iOS-')[1].split('-'))),d['name'],d['udid']) for r,l in json.load(sys.stdin)['devices'].items() if 'iOS-' in r for d in l if 'Pro' in d['name'] and 'iPhone' in d['name'] and 'Max' not in d['name']]; L.sort(); print(L[-1][2]); print(L[-1],file=sys.stderr)")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
+          set -o pipefail
+          xcodebuild test -project WebTest.xcodeproj -scheme WebTest -destination "id=$ID" -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "RESULT|error:|Test Case|\*\*|Button|label" 
