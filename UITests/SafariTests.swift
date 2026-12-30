@@ -21,7 +21,7 @@ final class SafariTests: XCTestCase {
     func round(_ app: XCUIApplication, _ name: String) {
         let key = app.buttons["ΔΙ"].firstMatch
         if !key.waitForExistence(timeout: 40) {
-            print("RESULT \(name) screen: " + app.descendants(matching: .any).allElementsBoundByIndex.prefix(150).map(\.label).filter { !$0.isEmpty }.joined(separator: " / "))
+print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("Button") || $0.contains("StaticText") }.prefix(90).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
             XCTFail("page not shown"); return
         }
         key.tap(); sleep(6)
@@ -46,7 +46,7 @@ final class SafariTests: XCTestCase {
         safari.activate(); sleep(3)
         XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
         _ = safari.buttons["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
-        print("RESULT toolbar: " + safari.buttons.allElementsBoundByIndex.map { $0.identifier + "|" + $0.label }.joined(separator: " ; "))
+        print("RESULT toolbar:\n" + safari.debugDescription.split(separator: "\n").filter { $0.contains("Button") }.prefix(40).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
         for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
         if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(3) }
         func hit(_ label: String) -> Bool {
