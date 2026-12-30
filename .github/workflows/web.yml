@@ -15,7 +15,7 @@ jobs:
           xcrun simctl list runtimes | grep iOS
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; L=[(tuple(map(int,r.split('iOS-')[1].split('-'))),d['name'],d['udid']) for r,l in json.load(sys.stdin)['devices'].items() if 'iOS-' in r for d in l if 'Pro' in d['name'] and 'iPhone' in d['name'] and 'Max' not in d['name']]; L.sort(); print(L[-1][2]); print(L[-1],file=sys.stderr)")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
-          xcrun simctl openurl $ID http://127.0.0.1:8000/; sleep 120; xcrun simctl openurl $ID http://127.0.0.1:8000/; sleep 30
+          sleep 150; for i in 1 2 3; do xcrun simctl openurl $ID http://127.0.0.1:8000/ && break; sleep 30; done; sleep 45
           set -o pipefail
           xcodebuild test -project WebTest.xcodeproj -scheme WebTest -destination "id=$ID" -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO | grep -E "RESULT|error:|Test Case|\*\*|Button|label"
       - if: always()
