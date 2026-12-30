@@ -52,7 +52,7 @@ const NOTES=[['zo2','ΖΩ'],['ke','ΚΕ'],['di','ΔΙ'],['ga','ΓΑ'],['vou','Β
 const LOW={zo:'Κάτω Ζω',xke:'Κάτω Κε',xdi:'Κάτω Δι',zo2:'Πάνω Ζω'};
 const LEN={"xdi_m5":16.859116,"xke_m5":16.028095,"zo_m5":15.037143,"ni_m5":15.151247,"pa_m5":15.888821,"vou_m5":15.830499,"ga_m5":16.506757,"di_m5":16.811497,"ke_m5":16.035147,"zo2_m5":15.391361,"xdi_m4":15.090204,"xke_m4":15.23093,"zo_m4":16.884739,"ni_m4":15.17551,"pa_m4":16.988798,"vou_m4":15.010385,"ga_m4":15.404172,"di_m4":15.320454,"ke_m4":15.391361,"zo2_m4":15.01449,"xdi_m3":16.111701,"xke_m3":15.932857,"zo_m3":16.200317,"ni_m3":16.854943,"pa_m3":16.029546,"vou_m3":15.931111,"ga_m3":16.763107,"di_m3":16.521111,"ke_m3":15.01449,"zo2_m3":16.146395,"xdi_m2":16.730748,"xke_m2":16.97678,"zo_m2":15.361361,"ni_m2":15.333923,"pa_m2":16.110499,"vou_m2":16.984875,"ga_m2":15.964036,"di_m2":15.962154,"ke_m2":16.146395,"zo2_m2":16.603265,"xdi_m1":15.609116,"xke_m1":15.178254,"zo_m1":16.934603,"ni_m1":15.531043,"pa_m1":15.932132,"vou_m1":15.084444,"ga_m1":16.685283,"di_m1":15.882948,"ke_m1":16.603265,"zo2_m1":15.42068,"xdi_p0":15.568413,"xke_p0":15.097642,"zo_p0":15.309388,"ni_p0":16.99195,"pa_p0":16.811497,"vou_p0":15.547211,"ga_p0":16.884671,"di_p0":16.163492,"ke_p0":15.42068,"zo2_p0":16.965941,"xdi_p1":15.108707,"xke_p1":15.868095,"zo_p1":15.084875,"ni_p1":16.435102,"pa_p1":16.496372,"vou_p1":15.022834,"ga_p1":16.446236,"di_p1":15.333356,"ke_p1":16.965941,"zo2_p1":15.216259,"xdi_p2":15.097642,"xke_p2":15.269161,"zo_p2":16.539796,"ni_p2":16.811497,"pa_p2":15.71,"vou_p2":16.325034,"ga_p2":16.241769,"di_p2":15.42068,"ke_p2":15.216259,"zo2_p2":16.376281,"xdi_p3":15.868095,"xke_p3":16.99195,"zo_p3":16.898073,"ni_p3":16.496372,"pa_p3":16.925873,"vou_p3":16.300771,"ga_p3":15.368798,"di_p3":16.965941,"ke_p3":16.376281,"zo2_p3":16.380476,"xdi_p4":15.269161,"xke_p4":16.435102,"zo_p4":15.969048,"ni_p4":15.71,"pa_p4":16.00068,"vou_p4":15.468322,"ga_p4":15.488231,"di_p4":15.216259,"ke_p4":16.380476,"zo2_p4":15.001519,"xdi_p5":16.99195,"xke_p5":16.811497,"zo_p5":15.547211,"ni_p5":16.925873,"pa_p5":16.163492,"vou_p5":15.555261,"ga_p5":16.987959,"di_p5":16.376281,"ke_p5":15.001519,"zo2_p5":16.997324};              // loop length of each clip in seconds
 const PAD=.3;                     // each file repeats this much of the loop at both ends
-const FADE=.18, KEEP=22;
+const FADE=.18, KEEP=8;
 const $=i=>document.getElementById(i);
 const store={get(k,d){try{const v=localStorage.getItem('ison.'+k);return v===null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem('ison.'+k,v)}catch(e){}}};
 let base=store.get('base',0), note=null, last='ni', ctx, master, voice=null, turn=0, lock=null;
@@ -61,7 +61,7 @@ const label=s=>(s>0?'+':s<0?'-':'')+(Math.abs(s)/2).toString().replace('.',',');
 const clip=(n,s)=>n+'_'+(s<0?'m':'p')+Math.abs(s);
 
 for(const s of [0,1,2,3,4,5,-1,-2,-3,-4,-5]){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name='base';i.id='b'+s;i.dataset.s=s;i.onchange=()=>setBase(s);l.append(i,label(s));$('bases').append(l)}
-for(const [id,name] of NOTES){const b=document.createElement('button');b.type='button';b.dataset.n=id;b.textContent=name;if(LOW[id])b.setAttribute('aria-label',LOW[id]);b.onclick=()=>play(id);$('notes').append(b)}
+for(const [id,name] of NOTES){const b=document.createElement('button');b.type='button';b.dataset.n=id;b.textContent=name;if(LOW[id])b.setAttribute('aria-label',LOW[id]);b.onclick=()=>tap(id);$('notes').append(b)}
 
 let gone;
 function paint(msg){
@@ -83,31 +83,46 @@ function fetchClip(id){
   if(window.PACKS){const [at,n]=window.PACKS[id];return load('b_'+id.split('_')[1]+'.bin').then(a=>a.slice(at,at+n))}   // one file per base
   return load('audio/'+id+'.mp3');
 }
+const late=(p,ms)=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
+let decoder;
 function buffer(id){
   let p=bufs.get(id);
   if(p){bufs.delete(id);bufs.set(id,p);return p}
-  p=fetchClip(id).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a.slice(0),ok,no)));
+  // Decoded apart from the playing context, so buffers outlive it
+  decoder=decoder||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+  p=late(fetchClip(id).then(a=>new Promise((ok,no)=>decoder.decodeAudioData(a.slice(0),ok,no))),20000);
   p.catch(()=>bufs.delete(id));bufs.set(id,p);
   while(bufs.size>KEEP)bufs.delete(bufs.keys().next().value);
+  while(bytes.size>3&&window.PACKS)bytes.delete(bytes.keys().next().value);
   return p;
 }
-function wake(){
+// iPhone: after the app has been in the background, Web Audio can stay silent for good while it still reports
+// "running" (WebKit bugs 291892, 263627, 281566). Only a new context is sure to sound again.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let stale=false;
+function wake(fresh){
+  if(ctx&&(fresh||stale||ctx.state==='closed')){
+    const old=ctx;ctx=null;voice=null;old.onstatechange=null;
+    try{old.close().catch(()=>{})}catch(e){}
+  }
+  stale=false;
   if(!ctx){
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // iPhone: play even with the silent switch on
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     master=ctx.createGain();master.connect(ctx.destination);
-    ctx.onstatechange=()=>{if(note&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})};
+    ctx.onstatechange=()=>{if(note&&ctx&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})};
   }
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
 }
 function hush(){
   if(!voice)return;const {src,g}=voice,t=ctx.currentTime;voice=null;
-  g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+FADE);src.stop(t+FADE+.05);
+  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+FADE);src.stop(t+FADE+.05)}catch(e){}
 }
-async function play(n){
-  if(n===note&&voice&&voice.id===clip(n,base))return;
-  note=last=n;const my=++turn,id=clip(n,base);wake();paint();screenOn();
-  const slow=setTimeout(()=>{if(my===turn)paint('Φορτώνει…')},250);
+// A second tap on the note that should be sounding means it is not heard: start over with a new context.
+const tap=n=>play(n,n===note&&!!voice);
+async function play(n,fresh,again){
+  note=last=n;const my=++turn,id=clip(n,base);wake(fresh);paint();screenOn();
+  const slow=setTimeout(()=>{if(my===turn)paint('Φορτώνει…')},400);
   try{
     const buf=await buffer(id);clearTimeout(slow);if(my!==turn)return;
     hush();
@@ -115,15 +130,24 @@ async function play(n){
     src.buffer=buf;src.loop=true;src.loopStart=PAD;src.loopEnd=PAD+LEN[id];
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+FADE);
     src.connect(g).connect(master);src.start(t,PAD);voice={src,g,id};paint();
-    for(const [k] of NOTES){if(my!==turn)return;await buffer(clip(k,base)).catch(()=>{})}   // the rest of this base, ready to switch
-  }catch(e){clearTimeout(slow);if(my!==turn)return;stop();paint('Δεν φορτώθηκε ο ήχος. Ξαναπάτησε τον φθόγγο.')}
+    const mine=ctx;
+    setTimeout(()=>{   // is time really moving?
+      if(my!==turn||document.hidden||mine!==ctx||(ctx.state==='running'&&ctx.currentTime>t))return;
+      if(!again)play(n,true,true);else{stop();stale=true;paint('Πάτησε ξανά τον φθόγγο')}
+    },700);
+    const i=NOTES.findIndex(x=>x[0]===n);
+    for(const k of [i+1,i-1])if(NOTES[k]&&my===turn)await buffer(clip(NOTES[k][0],base)).catch(()=>{});   // the neighbours, ready to switch
+  }catch(e){clearTimeout(slow);if(my!==turn)return;stop();stale=true;paint('Δεν φορτώθηκε ο ήχος. Ξαναπάτησε τον φθόγγο.')}
 }
 function stop(){turn++;hush();note=null;paint();if(lock){lock.release().catch(()=>{});lock=null}}
 function setBase(s){if(s===base)return;base=s;store.set('base',s);if(note)play(note);else paint()}
 async function screenOn(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(!note){lock.release();lock=null}}}catch(e){lock=null}}
 
 $('stop').onclick=stop;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&note){wake();screenOn()}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(IOS)stale=true}
+  else if(note){if(stale)play(note);else{wake();screenOn()}}
+});
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const i=NOTES.findIndex(x=>x[0]===(note||last));
@@ -138,8 +162,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(e.key===' '&&/BUTTON|INPUT/.test(e.target.tagName))e.preventDefault()});
 window.ison={say:paint,get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
 paint();
-if(window.PACKS)load('b_'+clip('',base).slice(1)+'.bin').catch(()=>{});   // ready before the first tap
+window.ison.ready=window.PACKS?load('b_'+clip('',base).slice(1)+'.bin').catch(()=>{}):Promise.resolve();   // ready before the first tap
 }
 </script>
-<script>if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(first)ison.say('Έτοιμο και χωρίς internet')}).catch(()=>{})}</script>
+<script>if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;ison.ready.then(()=>navigator.serviceWorker.register('sw.js')).then(()=>navigator.serviceWorker.ready).then(()=>{if(first)ison.say('Έτοιμο και χωρίς internet')}).catch(()=>{})}try{navigator.storage.persist().catch(()=>{})}catch(e){}</script>
 </body></html>
