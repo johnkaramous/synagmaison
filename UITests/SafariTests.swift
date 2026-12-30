@@ -39,16 +39,16 @@ print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").fi
     }
     func testASafari() {
         if safari.state != .runningForeground { safari.activate() }; sleep(3)
-        XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
+        if !safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 60) { XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!) }
         round(safari, "Safari")
     }
     func testBHomeScreen() throws {
         if safari.state != .runningForeground { safari.activate() }; sleep(3)
-        XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
+        if !safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 20) { XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!) }
         _ = safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
         print("RESULT toolbar:\n" + safari.debugDescription.split(separator: "\n").filter { $0.contains("Button") }.prefix(40).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
         for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
-        if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(3) }
+        if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(6) }
         func hit(_ label: String) -> Bool {
             for _ in 0..<5 {
                 let e = safari.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", label)).firstMatch
@@ -57,7 +57,7 @@ print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").fi
             }
             return false
         }
-        if !hit("Add to Home Screen") { _ = hit("View More"); sleep(2); if !hit("Add to Home Screen") { print("RESULT home screen: menu not found\n" + safari.debugDescription.prefix(6000)); throw XCTSkip("no menu") } }
+        if !hit("Add to Home Screen") { _ = hit("View More"); sleep(2); if !hit("Add to Home Screen") { print("RESULT menu:\n" + safari.debugDescription.split(separator: "\n").filter { $0.contains("label:") }.prefix(120).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")); throw XCTSkip("no menu") } }
         sleep(3)
         let add = safari.buttons["Add"].firstMatch
         let field = safari.textFields.firstMatch
