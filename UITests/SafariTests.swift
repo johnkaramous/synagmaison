@@ -47,7 +47,7 @@ print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").fi
         if !safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 20) { XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!) }
         _ = safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
         print("RESULT toolbar:\n" + safari.debugDescription.split(separator: "\n").filter { $0.contains("Button") }.prefix(40).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
-        for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
+        for name in ["Share", "ShareButton", "MoreMenuButton"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
         if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(6) }
         func hit(_ label: String) -> Bool {
             for _ in 0..<5 {
