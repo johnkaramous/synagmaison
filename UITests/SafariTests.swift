@@ -19,7 +19,7 @@ final class SafariTests: XCTestCase {
         sleep(2)
     }
     func round(_ app: XCUIApplication, _ name: String) {
-        let key = app.buttons["ΔΙ"].firstMatch
+        let key = app.switches["ΔΙ"].firstMatch
         if !key.waitForExistence(timeout: 40) {
 print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("Button") || $0.contains("StaticText") }.prefix(90).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
             XCTFail("page not shown"); return
@@ -30,22 +30,22 @@ print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").fi
         XCTAssertTrue(say("\(name) after home 25s", app).contains("paused=false"))
         pressLock(); sleep(45); unlock(); app.activate(); sleep(4)
         XCTAssertTrue(say("\(name) after lock 45s", app).contains("paused=false"))
-        app.buttons["ΠΑ"].firstMatch.tap(); sleep(4)
+        app.switches["ΠΑ"].firstMatch.tap(); sleep(4)
         XCTAssertTrue(say("\(name) other note", app).contains("note=pa"))
-        app.buttons["Stop"].firstMatch.tap(); sleep(1)
+        app.buttons["STOP"].firstMatch.tap(); sleep(1)
         pressLock(); sleep(20); unlock(); app.activate(); sleep(4)
-        app.buttons["ΓΑ"].firstMatch.tap(); sleep(4)
+        app.switches["ΓΑ"].firstMatch.tap(); sleep(4)
         XCTAssertTrue(say("\(name) stopped, locked, new note", app).contains("note=ga"))
     }
     func testASafari() {
-        safari.activate(); sleep(5)
+        if safari.state != .runningForeground { safari.activate() }; sleep(3)
         XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
         round(safari, "Safari")
     }
     func testBHomeScreen() throws {
-        safari.activate(); sleep(3)
+        if safari.state != .runningForeground { safari.activate() }; sleep(3)
         XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8000/?debug")!)
-        _ = safari.buttons["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
+        _ = safari.switches["ΔΙ"].firstMatch.waitForExistence(timeout: 40)
         print("RESULT toolbar:\n" + safari.debugDescription.split(separator: "\n").filter { $0.contains("Button") }.prefix(40).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
         for name in ["Share", "ShareButton", "MoreMenuButton", "More"] where safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(2); if name.hasPrefix("Share") { break } }
         if safari.buttons["Share"].firstMatch.exists { safari.buttons["Share"].firstMatch.tap(); sleep(3) }
