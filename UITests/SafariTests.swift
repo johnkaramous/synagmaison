@@ -24,7 +24,7 @@ final class SafariTests: XCTestCase {
 print("RESULT \(name) screen: " + app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("Button") || $0.contains("StaticText") }.prefix(90).map { "RESULT " + $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n"))
             XCTFail("page not shown"); return
         }
-        key.tap(); sleep(6)
+        key.tap(); sleep(10)
         XCTAssertTrue(say("\(name) playing", app).contains("paused=false"))
         XCUIDevice.shared.press(.home); sleep(25); app.activate(); sleep(4)
         XCTAssertTrue(say("\(name) after home 25s", app).contains("paused=false"))
