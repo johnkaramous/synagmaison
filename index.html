@@ -22,6 +22,7 @@ button{font:inherit;cursor:pointer;border:0}
 :focus-visible{outline:3px solid #212121;outline-offset:1px}
 header{background:#c80411;color:#fff;border-top:env(safe-area-inset-top) solid #b80009;box-shadow:0 2px 5px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;height:calc(56px + env(safe-area-inset-top));padding:0 max(4px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 h1{font-size:20px;font-weight:500;margin:0}
+#ver{font-size:12px;font-weight:400;opacity:.85;margin-left:4px}
 #stop{height:48px;padding:0 16px;background:transparent;color:#fff;font-weight:500;font-size:15px;text-transform:uppercase}
 #stop:active{background:rgba(255,255,255,.2)}
 #stop:focus-visible{outline-color:#fff;outline-offset:-4px}
@@ -38,20 +39,21 @@ main{flex:1;width:100%;max-width:382px;margin:0 auto;padding:10px 12px max(8px,e
 #toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;width:max-content;max-width:90vw}
 #toast:empty{display:none}
 </style></head><body>
-<header><h1>SYNAGMAison</h1><button id="stop" type="button">Stop</button></header>
+<header><h1>SYNAGMAison <small id="ver"></small></h1><button id="stop" type="button">Stop</button></header>
 <main>
 <section id="notes" aria-label="Φθόγγοι"></section>
 <fieldset id="bases" aria-label="Βάση σε τόνους"></fieldset>
 </main>
 <div id="toast" role="status"></div>
-<script>window.PACKS={"xdi_m1":[0,241630],"xke_m1":[241630,248430],"zo_m1":[490060,239633],"ni_m1":[729693,167177],"pa_m1":[896870,143675],"vou_m1":[1040545,141359],"ga_m1":[1181904,151743],"di_m1":[1333647,145557],"ke_m1":[1479204,152549],"zo2_m1":[1631753,148700],"xdi_m2":[0,265617],"xke_m2":[265617,274510],"zo_m2":[540127,228893],"ni_m2":[769020,172352],"pa_m2":[941372,154433],"vou_m2":[1095805,155643],"ga_m2":[1251448,140010],"di_m2":[1391458,141940],"ke_m2":[1533398,150074],"zo2_m2":[1683472,152549],"xdi_m3":[0,244665],"xke_m3":[244665,266493],"zo_m3":[511158,236279],"ni_m3":[747437,185758],"pa_m3":[933195,146262],"vou_m3":[1079457,131794],"ga_m3":[1211251,165072],"di_m3":[1376323,137945],"ke_m3":[1514268,133924],"zo2_m3":[1648192,150074],"xdi_m4":[0,231784],"xke_m4":[231784,234612],"zo_m4":[466396,270814],"ni_m4":[737210,169955],"pa_m4":[907165,162547],"vou_m4":[1069712,124963],"ga_m4":[1194675,150712],"di_m4":[1345387,126072],"ke_m4":[1471459,137046],"zo2_m4":[1608505,133924],"xdi_m5":[0,258921],"xke_m5":[258921,235248],"zo_m5":[494169,245911],"ni_m5":[740080,186442],"pa_m5":[926522,167822],"vou_m5":[1094344,136664],"ga_m5":[1231008,150445],"di_m5":[1381453,150770],"ke_m5":[1532223,191619],"zo2_m5":[1723842,137046],"xdi_p0":[0,239202],"xke_p0":[239202,276634],"zo_p0":[515836,236926],"ni_p0":[752762,170756],"pa_p0":[923518,150770],"vou_p0":[1074288,135989],"ga_p0":[1210277,153938],"di_p0":[1364215,145727],"ke_p0":[1509942,148700],"zo2_p0":[1658642,165581],"xdi_p1":[0,218412],"xke_p1":[218412,227852],"zo_p1":[446264,152483],"ni_p1":[598747,150829],"pa_p1":[749576,146735],"vou_p1":[896311,139329],"ga_p1":[1035640,143160],"di_p1":[1178800,131313],"ke_p1":[1310113,165581],"zo2_p1":[1475694,145500],"xdi_p2":[0,276634],"xke_p2":[276634,237233],"zo_p2":[513867,153256],"ni_p2":[667123,150770],"pa_p2":[817893,143809],"vou_p2":[961702,144133],"ga_p2":[1105835,147624],"di_p2":[1253459,148700],"ke_p2":[1402159,145500],"zo2_p2":[1547659,157459],"xdi_p3":[0,227852],"xke_p3":[227852,170756],"zo_p3":[398608,153671],"ni_p3":[552279,146735],"pa_p3":[699014,155045],"vou_p3":[854059,148674],"ga_p3":[1002733,131616],"di_p3":[1134349,165581],"ke_p3":[1299930,157459],"zo2_p3":[1457389,146755],"xdi_p4":[0,237233],"xke_p4":[237233,150829],"zo_p4":[388062,141515],"ni_p4":[529577,143809],"pa_p4":[673386,141060],"vou_p4":[814446,132296],"ga_p4":[946742,149010],"di_p4":[1095752,145500],"ke_p4":[1241252,146755],"zo2_p4":[1388007,142459],"xdi_p5":[0,170756],"xke_p5":[170756,150770],"zo_p5":[321526,135989],"ni_p5":[457515,155045],"pa_p5":[612560,145727],"vou_p5":[758287,152283],"ga_p5":[910570,165631],"di_p5":[1076201,157459],"ke_p5":[1233660,142459],"zo2_p5":[1376119,160085]}</script>
+<script>window.PACKS={"xdi_m1":[0,156212],"xke_m1":[156212,151772],"zo_m1":[307984,169274],"ni_m1":[477258,155429],"pa_m1":[632687,159347],"vou_m1":[792034,150727],"ga_m1":[942761,166923],"di_m1":[1109684,158825],"ke_m1":[1268509,166138],"zo2_m1":[1434647,154123],"xdi_m2":[0,167184],"xke_m2":[167184,169796],"zo_m2":[336980,153600],"ni_m2":[490580,153338],"pa_m2":[643918,161176],"vou_m2":[805094,169796],"ga_m2":[974890,159608],"di_m2":[1134498,159608],"ke_m2":[1294106,161437],"zo2_m2":[1455543,166138],"xdi_m3":[0,161176],"xke_m3":[161176,159347],"zo_m3":[320523,161959],"ni_m3":[482482,168489],"pa_m3":[650971,160391],"vou_m3":[811362,159347],"ga_m3":[970709,167706],"di_m3":[1138415,165094],"ke_m3":[1303509,150204],"zo2_m3":[1453713,161437],"xdi_m4":[0,150987],"xke_m4":[150987,152294],"zo_m4":[303281,168751],"ni_m4":[472032,151772],"pa_m4":[623804,169796],"vou_m4":[793600,150204],"ga_m4":[943804,154123],"di_m4":[1097927,153078],"ke_m4":[1251005,153861],"zo2_m4":[1404866,150204],"xdi_m5":[0,168489],"xke_m5":[168489,160391],"zo_m5":[328880,150465],"ni_m5":[479345,151510],"pa_m5":[630855,158825],"vou_m5":[789680,158302],"ga_m5":[947982,165094],"di_m5":[1113076,168229],"ke_m5":[1281305,160391],"zo2_m5":[1441696,153861],"xdi_p0":[0,155689],"xke_p0":[155689,150987],"zo_p0":[306676,153078],"ni_p0":[459754,169796],"pa_p0":[629550,168229],"vou_p0":[797779,155429],"ga_p0":[953208,168751],"di_p0":[1121959,161698],"ke_p0":[1283657,154123],"zo2_p0":[1437780,169535],"xdi_p1":[0,150987],"xke_p1":[150987,158563],"zo_p1":[309550,150727],"ni_p1":[460277,164310],"pa_p1":[624587,165094],"vou_p1":[789681,150204],"ga_p1":[939885,164572],"di_p1":[1104457,153338],"ke_p1":[1257795,169535],"zo2_p1":[1427330,152033],"xdi_p2":[0,150987],"xke_p2":[150987,152816],"zo_p2":[303803,165355],"ni_p2":[469158,168229],"pa_p2":[637387,156996],"vou_p2":[794383,163265],"ga_p2":[957648,162482],"di_p2":[1120130,154123],"ke_p2":[1274253,152033],"zo2_p2":[1426286,163787],"xdi_p3":[0,158563],"xke_p3":[158563,169796],"zo_p3":[328359,169012],"ni_p3":[497371,165094],"pa_p3":[662465,169274],"vou_p3":[831739,163004],"ga_p3":[994743,153600],"di_p3":[1148343,169535],"ke_p3":[1317878,163787],"zo2_p3":[1481665,163787],"xdi_p4":[0,152816],"xke_p4":[152816,164310],"zo_p4":[317126,159608],"ni_p4":[476734,156996],"pa_p4":[633730,160131],"vou_p4":[793861,154645],"ga_p4":[948506,154906],"di_p4":[1103412,152033],"ke_p4":[1255445,163787],"zo2_p4":[1419232,149942],"xdi_p5":[0,169796],"xke_p5":[169796,168229],"zo_p5":[338025,155429],"ni_p5":[493454,169274],"pa_p5":[662728,161698],"vou_p5":[824426,155429],"ga_p5":[979855,169796],"di_p5":[1149651,163787],"ke_p5":[1313438,149942],"zo2_p5":[1463380,170057]}</script>
 <script>
 {
 // Notes from high to low, labels as in the original app
 const NOTES=[['zo2','ΖΩ'],['ke','ΚΕ'],['di','ΔΙ'],['ga','ΓΑ'],['vou','ΒΟΥ'],['pa','ΠΑ'],['ni','ΝΗ'],['zo','ΖΩ'],['xke','ΚΕ'],['xdi','ΔΙ']];
 const LOW={zo:'Κάτω Ζω',xke:'Κάτω Κε',xdi:'Κάτω Δι',zo2:'Πάνω Ζω'};
-const LEN={"xdi_m5":16.859116,"xke_m5":16.028095,"zo_m5":15.037143,"ni_m5":15.151247,"pa_m5":15.888821,"vou_m5":15.830499,"ga_m5":16.506757,"di_m5":16.811497,"ke_m5":16.035147,"zo2_m5":15.391361,"xdi_m4":15.090204,"xke_m4":15.23093,"zo_m4":16.884739,"ni_m4":15.17551,"pa_m4":16.988798,"vou_m4":15.010385,"ga_m4":15.404172,"di_m4":15.320454,"ke_m4":15.391361,"zo2_m4":15.01449,"xdi_m3":16.111701,"xke_m3":15.932857,"zo_m3":16.200317,"ni_m3":16.854943,"pa_m3":16.029546,"vou_m3":15.931111,"ga_m3":16.763107,"di_m3":16.521111,"ke_m3":15.01449,"zo2_m3":16.146395,"xdi_m2":16.730748,"xke_m2":16.97678,"zo_m2":15.361361,"ni_m2":15.333923,"pa_m2":16.110499,"vou_m2":16.984875,"ga_m2":15.964036,"di_m2":15.962154,"ke_m2":16.146395,"zo2_m2":16.603265,"xdi_m1":15.609116,"xke_m1":15.178254,"zo_m1":16.934603,"ni_m1":15.531043,"pa_m1":15.932132,"vou_m1":15.084444,"ga_m1":16.685283,"di_m1":15.882948,"ke_m1":16.603265,"zo2_m1":15.42068,"xdi_p0":15.568413,"xke_p0":15.097642,"zo_p0":15.309388,"ni_p0":16.99195,"pa_p0":16.811497,"vou_p0":15.547211,"ga_p0":16.884671,"di_p0":16.163492,"ke_p0":15.42068,"zo2_p0":16.965941,"xdi_p1":15.108707,"xke_p1":15.868095,"zo_p1":15.084875,"ni_p1":16.435102,"pa_p1":16.496372,"vou_p1":15.022834,"ga_p1":16.446236,"di_p1":15.333356,"ke_p1":16.965941,"zo2_p1":15.216259,"xdi_p2":15.097642,"xke_p2":15.269161,"zo_p2":16.539796,"ni_p2":16.811497,"pa_p2":15.71,"vou_p2":16.325034,"ga_p2":16.241769,"di_p2":15.42068,"ke_p2":15.216259,"zo2_p2":16.376281,"xdi_p3":15.868095,"xke_p3":16.99195,"zo_p3":16.898073,"ni_p3":16.496372,"pa_p3":16.925873,"vou_p3":16.300771,"ga_p3":15.368798,"di_p3":16.965941,"ke_p3":16.376281,"zo2_p3":16.380476,"xdi_p4":15.269161,"xke_p4":16.435102,"zo_p4":15.969048,"ni_p4":15.71,"pa_p4":16.00068,"vou_p4":15.468322,"ga_p4":15.488231,"di_p4":15.216259,"ke_p4":16.380476,"zo2_p4":15.001519,"xdi_p5":16.99195,"xke_p5":16.811497,"zo_p5":15.547211,"ni_p5":16.925873,"pa_p5":16.163492,"vou_p5":15.555261,"ga_p5":16.987959,"di_p5":16.376281,"ke_p5":15.001519,"zo2_p5":16.997324};              // loop length of each clip in seconds
-const PAD=.3;                     // each file repeats this much of the loop at both ends
+const LEN={"xdi_m5":16.84898,"xke_m5":16.039184,"zo_m5":15.046531,"ni_m5":15.15102,"pa_m5":15.882449,"vou_m5":15.830204,"ga_m5":16.509388,"di_m5":16.822857,"ke_m5":16.039184,"zo2_m5":15.386122,"xdi_m4":15.098776,"xke_m4":15.229388,"zo_m4":16.875102,"ni_m4":15.177143,"pa_m4":16.979592,"vou_m4":15.020408,"ga_m4":15.412245,"di_m4":15.307755,"ke_m4":15.386122,"zo2_m4":15.020408,"xdi_m3":16.117551,"xke_m3":15.934694,"zo_m3":16.195918,"ni_m3":16.84898,"pa_m3":16.039184,"vou_m3":15.934694,"ga_m3":16.770612,"di_m3":16.509388,"ke_m3":15.020408,"zo2_m3":16.143673,"xdi_m2":16.718367,"xke_m2":16.979592,"zo_m2":15.36,"ni_m2":15.333878,"pa_m2":16.117551,"vou_m2":16.979592,"ga_m2":15.960816,"di_m2":15.960816,"ke_m2":16.143673,"zo2_m2":16.613878,"xdi_m1":15.621224,"xke_m1":15.177143,"zo_m1":16.927347,"ni_m1":15.542857,"pa_m1":15.934694,"vou_m1":15.072653,"ga_m1":16.692245,"di_m1":15.882449,"ke_m1":16.613878,"zo2_m1":15.412245,"xdi_p0":15.56898,"xke_p0":15.098776,"zo_p0":15.307755,"ni_p0":16.979592,"pa_p0":16.822857,"vou_p0":15.542857,"ga_p0":16.875102,"di_p0":16.169796,"ke_p0":15.412245,"zo2_p0":16.953469,"xdi_p1":15.098776,"xke_p1":15.856327,"zo_p1":15.072653,"ni_p1":16.43102,"pa_p1":16.509388,"vou_p1":15.020408,"ga_p1":16.457143,"di_p1":15.333878,"ke_p1":16.953469,"zo2_p1":15.203265,"xdi_p2":15.098776,"xke_p2":15.281633,"zo_p2":16.53551,"ni_p2":16.822857,"pa_p2":15.699592,"vou_p2":16.326531,"ga_p2":16.248163,"di_p2":15.412245,"ke_p2":15.203265,"zo2_p2":16.378776,"xdi_p3":15.856327,"xke_p3":16.979592,"zo_p3":16.901224,"ni_p3":16.509388,"pa_p3":16.927347,"vou_p3":16.300408,"ga_p3":15.36,"di_p3":16.953469,"ke_p3":16.378776,"zo2_p3":16.378776,"xdi_p4":15.281633,"xke_p4":16.43102,"zo_p4":15.960816,"ni_p4":15.699592,"pa_p4":16.013061,"vou_p4":15.46449,"ga_p4":15.490612,"di_p4":15.203265,"ke_p4":16.378776,"zo2_p4":14.994286,"xdi_p5":16.979592,"xke_p5":16.822857,"zo_p5":15.542857,"ni_p5":16.927347,"pa_p5":16.169796,"vou_p5":15.542857,"ga_p5":16.979592,"di_p5":16.378776,"ke_p5":14.994286,"zo2_p5":17.005714};              // loop length of each clip in seconds
+const VERSION=6;
+const EDGE=12, PAD=EDGE*1152/44100;   // mp3 frames added at both ends of a loop before decoding
 const FADE=.18, KEEP=8;
 const $=i=>document.getElementById(i);
 const store={get(k,d){try{const v=localStorage.getItem('ison.'+k);return v===null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem('ison.'+k,v)}catch(e){}}};
@@ -80,9 +82,12 @@ function load(url){
 }
 function fetchClip(id){
   if(window.CLIPS)return Promise.resolve(Uint8Array.from(atob(window.CLIPS[id]),c=>c.charCodeAt(0)).buffer);
-  if(window.PACKS){const [at,n]=window.PACKS[id];return load('b_'+id.split('_')[1]+'.bin').then(a=>a.slice(at,at+n))}   // one file per base
+  if(window.PACKS){const [at,n]=window.PACKS[id];return load('c_'+id.split('_')[1]+'.bin').then(a=>a.slice(at,at+n))}   // one file per base
   return load('audio/'+id+'.mp3');
 }
+// Each file is one loop made of whole mp3 frames: repeated back to back they play on without a join.
+function frames(a){const u=new Uint8Array(a),at=[];let o=0;while(o+4<u.length){at.push(o);o+=Math.floor(144000*80/44100)+(u[o+2]>>1&1)}at.push(u.length);return at}
+function widen(a){const at=frames(a),n=at.length-1;return new Blob([a.slice(at[n-EDGE]),a,a.slice(0,at[EDGE])]).arrayBuffer()}
 const late=(p,ms)=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
 let decoder;
 function buffer(id){
@@ -90,14 +95,12 @@ function buffer(id){
   if(p){bufs.delete(id);bufs.set(id,p);return p}
   // Decoded apart from the playing context, so buffers outlive it
   decoder=decoder||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
-  p=late(fetchClip(id).then(a=>new Promise((ok,no)=>decoder.decodeAudioData(a.slice(0),ok,no))),20000);
+  p=late(fetchClip(id).then(widen).then(a=>new Promise((ok,no)=>decoder.decodeAudioData(a,ok,no))),20000);
   p.catch(()=>bufs.delete(id));bufs.set(id,p);
   while(bufs.size>KEEP)bufs.delete(bufs.keys().next().value);
   while(bytes.size>3&&window.PACKS)bytes.delete(bytes.keys().next().value);
   return p;
 }
-// iPhone: after the app has been in the background, Web Audio can stay silent for good while it still reports
-// "running" (WebKit bugs 291892, 263627, 281566). Only a new context is sure to sound again.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let stale=false;
 function wake(fresh){
@@ -118,9 +121,64 @@ function hush(){
   if(!voice)return;const {src,g}=voice,t=ctx.currentTime;voice=null;
   try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+FADE);src.stop(t+FADE+.05)}catch(e){}
 }
+// ---- iPhone and iPad: a plain <audio> element.
+// Web Audio can stay silent for good after the phone has been locked (WebKit bugs 291892, 263627, 281566), and it
+// stops while locked. An <audio> element keeps playing when locked. It gets 20 minutes of the loop as one stream.
+const SILENCE='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+let els=[],cur=0,retaps=0,left=0,seen='';
+function free(e){e.pause();if(e.blob){URL.revokeObjectURL(e.blob);e.blob=null}e.removeAttribute('src');e.load()}
+function unlock(fresh){   // runs inside the tap, so that both elements may play later without one
+  if(els.length&&!fresh)return;
+  els.forEach(free);voice=null;cur=0;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  els=[new Audio(),new Audio()];
+  for(const e of els){e.preload='auto';e.src=SILENCE;const p=e.play();if(p)p.catch(()=>{})}
+}
+function restart(msg){   // what a refresh by hand does; only when the page can be loaded again
+  if(!navigator.onLine&&!(navigator.serviceWorker&&navigator.serviceWorker.controller)){stop();unlockNext=true;paint(msg);return}
+  try{sessionStorage.setItem('ison.msg',msg||'')}catch(e){}
+  location.reload();
+}
+let unlockNext=false;
+async function playElement(n,fresh){
+  note=last=n;const my=++turn,id=clip(n,base);unlock(fresh||unlockNext);unlockNext=false;paint();screenOn();
+  const slow=setTimeout(()=>{if(my===turn)paint('Φορτώνει…')},400);
+  try{
+    const a=await late(fetchClip(id),20000);if(my!==turn)return;
+    const el=els[1-cur];free(el);
+    el.blob=URL.createObjectURL(new Blob(Array(Math.ceil(1200/LEN[id])).fill(a),{type:'audio/mpeg'}));
+    el.src=el.blob;el.loop=true;
+    await late(el.play(),6000);clearTimeout(slow);if(my!==turn)return;
+    const old=els[cur];cur=1-cur;free(old);voice={el,id};paint();announce();
+    const t=el.currentTime;
+    setTimeout(()=>{if(my===turn&&!document.hidden&&el.currentTime===t)restart('Πάτησε τον φθόγγο')},2500);
+  }catch(e){clearTimeout(slow);if(my!==turn)return;stop();unlockNext=true;paint('Πάτησε ξανά τον φθόγγο')}
+}
+function tapElement(n){
+  if(n!==note||!voice){retaps=0;return playElement(n)}
+  // A tap on the note that should be sounding means it is not heard
+  if(++retaps<2)playElement(n,true);else restart('Πάτησε τον φθόγγο');
+}
+function announce(){
+  const m=navigator.mediaSession;if(!m)return;
+  try{
+    const o=NOTES.find(x=>x[0]===last);
+    m.metadata=new MediaMetadata({title:o[1]+', βάση '+label(base),artist:'SYNAGMAison',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    m.setActionHandler('pause',stop);m.setActionHandler('stop',stop);m.setActionHandler('play',()=>playElement(last));
+  }catch(e){}
+}
+function backElement(){   // the app is on screen again
+  const away=Date.now()-left;
+  if(!note||!voice){if(els.length&&away>5000)restart('');return}
+  const my=turn,el=voice.el,t=el.currentTime;
+  if(el.paused){const p=el.play();if(p)p.catch(()=>{})}
+  screenOn();
+  setTimeout(()=>{if(my===turn&&!document.hidden&&(el.paused||el.currentTime===t))restart('Πάτησε τον φθόγγο για να συνεχίσει')},1200);
+}
 // A second tap on the note that should be sounding means it is not heard: start over with a new context.
-const tap=n=>play(n,n===note&&!!voice);
+const tap=n=>IOS?tapElement(n):play(n,n===note&&!!voice);
 async function play(n,fresh,again){
+  if(IOS)return playElement(n);
   note=last=n;const my=++turn,id=clip(n,base);wake(fresh);paint();screenOn();
   const slow=setTimeout(()=>{if(my===turn)paint('Φορτώνει…')},400);
   try{
@@ -139,14 +197,15 @@ async function play(n,fresh,again){
     for(const k of [i+1,i-1])if(NOTES[k]&&my===turn)await buffer(clip(NOTES[k][0],base)).catch(()=>{});   // the neighbours, ready to switch
   }catch(e){clearTimeout(slow);if(my!==turn)return;stop();stale=true;paint('Δεν φορτώθηκε ο ήχος. Ξαναπάτησε τον φθόγγο.')}
 }
-function stop(){turn++;hush();note=null;paint();if(lock){lock.release().catch(()=>{});lock=null}}
+function stop(){turn++;if(IOS){els.forEach(free);voice=null}else hush();note=null;paint();if(lock){lock.release().catch(()=>{});lock=null}}
 function setBase(s){if(s===base)return;base=s;store.set('base',s);if(note)play(note);else paint()}
 async function screenOn(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(!note){lock.release();lock=null}}}catch(e){lock=null}}
 
 $('stop').onclick=stop;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(IOS)stale=true}
-  else if(note){if(stale)play(note);else{wake();screenOn()}}
+  const at=voice&&voice.el?voice.el.currentTime.toFixed(1):'-';
+  if(document.hidden){left=Date.now();seen+=' hidden@'+at}
+  else{seen+=' back@'+at;if(IOS)backElement();else if(note){wake();screenOn()}}
 });
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -160,10 +219,16 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 document.addEventListener('keyup',e=>{if(e.key===' '&&/BUTTON|INPUT/.test(e.target.tagName))e.preventDefault()});
-window.ison={say:paint,get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
-paint();
-window.ison.ready=window.PACKS?load('b_'+clip('',base).slice(1)+'.bin').catch(()=>{}):Promise.resolve();   // ready before the first tap
+$('ver').textContent='v'+VERSION;
+if(/debug/.test(location.search)){   // ?debug shows what the player is doing
+  const d=document.createElement('p');d.id='dbg';d.style='position:fixed;left:0;right:0;bottom:0;margin:0;padding:4px 8px;background:#000;color:#fff;font-size:12px;z-index:9';document.body.append(d);
+  setInterval(()=>{const e=voice&&voice.el;d.textContent='dbg v'+VERSION+(IOS?' element':' webaudio')+' note='+note+' t='+(e?e.currentTime.toFixed(1):'-')+' paused='+(e?e.paused:'-')+' dur='+(e?Math.round(e.duration):'-')+' sw='+!!(navigator.serviceWorker&&navigator.serviceWorker.controller)+seen},400);
+}
+window.ison={say:paint,get els(){return els},get state(){return {note,base,playing:!!voice,id:voice&&voice.id,ctx}},get master(){return master}};
+let hello='';try{hello=sessionStorage.getItem('ison.msg')||'';sessionStorage.removeItem('ison.msg')}catch(e){}
+paint(hello);
+window.ison.ready=window.PACKS?load('c_'+clip('',base).slice(1)+'.bin').catch(()=>{}):Promise.resolve();   // ready before the first tap
 }
 </script>
-<script>if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;ison.ready.then(()=>navigator.serviceWorker.register('sw.js')).then(()=>navigator.serviceWorker.ready).then(()=>{if(first)ison.say('Έτοιμο και χωρίς internet')}).catch(()=>{})}try{navigator.storage.persist().catch(()=>{})}catch(e){}</script>
+<script>if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;if(!first)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ison.state.note)location.reload()});ison.ready.then(()=>navigator.serviceWorker.register('sw.js')).then(()=>navigator.serviceWorker.ready).then(()=>{if(first)ison.say('Έτοιμο και χωρίς internet')}).catch(()=>{})}try{navigator.storage.persist().catch(()=>{})}catch(e){}</script>
 </body></html>
